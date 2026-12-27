@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SEC Reg AB II Form ABS-EE EX-102 XSD Error Fix Guide</title>
+  <meta name="description" content="Fix SEC EDGAR Form ABS-EE Schedule AL EX-102 XSD suspension errors offline: lowercase assets root, empty tags, date formats, casing, and non-ASCII text.">
+  <link rel="canonical" href="https://abseexml.deepfundai.com/sec-reg-ab-ii-ex102-xsd-errors-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SEC Reg AB II Form ABS-EE EX-102 XSD Error Fix Guide">
+  <meta property="og:description" content="Fix SEC EDGAR Form ABS-EE Schedule AL EX-102 XSD suspension errors offline: lowercase assets root, empty tags, date formats, casing, and non-ASCII text.">
+  <meta property="og:url" content="https://abseexml.deepfundai.com/sec-reg-ab-ii-ex102-xsd-errors-guide/">
+  <meta property="og:image" content="https://abseexml.deepfundai.com/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SEC Reg AB II Form ABS-EE EX-102 XSD Error Fix Guide">
+  <meta name="twitter:description" content="Fix SEC EDGAR Form ABS-EE Schedule AL EX-102 XSD suspension errors offline: lowercase assets root, empty tags, date formats, casing, and non-ASCII text.">
+  <meta name="twitter:image" content="https://abseexml.deepfundai.com/og-cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='900' font-size='14' fill='%23ffffff'%3EABSEE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles-base.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="brand" href="../"><span class="brand-mark">ABSEE</span><span>ABSEEXML Local</span><span class="brand-sub">SEC Reg AB II · EX-102</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="btn btn-primary" href="../">Open Workbench</a>
+        <a class="btn btn-secondary" href="../abs-ee-autoloan-72-field-xml-guide/">AutoLoan 72f</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-main">
+    <div class="callout-box" role="note">
+      Independent offline utility — not affiliated with, endorsed by, or operated by the U.S. SEC or EDGAR. Covers Schedule AL AutoLoan (72 fields), AutoLease (66 fields), and DebtSecurities (60 fields) only; excludes RMBS, CMBS, and EX-103. Offline preflight is not legal advice; always verify via SEC EDGAR test filing.
+    </div>
+
+    <section class="seo-hero">
+      <h1>SEC Reg AB II Form ABS-EE EX-102 XSD Error Fix Guide</h1>
+      <p>EDGAR validates every Form ABS-EE <code>EX-102</code> exhibit strictly against the official <code>absxml-31.zip</code> XSD suite (EDGAR ABS XML Tech Spec v3.2, March 2025). Catching these six structural failures locally prevents last-minute filing suspensions.</p>
+    </section>
+
+    <article class="seo-card">
+      <h2>1. Six High-Frequency EX-102 XSD Rejection Causes</h2>
+      <table class="seo-table">
+        <thead>
+          <tr><th>EDGAR Suspension Error</th><th>Root Cause in Official XSD</th><th>Deterministic Offline Fix</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Unexpected child <code>&lt;Assets&gt;</code></td><td>PDF Table 3.4.1 prints capitalized <code>Assets</code>, but the XSD defines lowercase <code>&lt;assets&gt;</code></td><td>Emit lowercase <code>&lt;assets&gt;</code> inside <code>&lt;assetData&gt;</code></td></tr>
+          <tr><td>Empty element <code>&lt;tag/&gt;</code></td><td>Optional numeric, enum, or <code>minLength="1"</code> string tags fail if serialized blank</td><td>Omit empty optional elements completely during serialization</td></tr>
+          <tr><td>Invalid date pattern</td><td>Mixing <code>MM-DD-YYYY</code> (<code>DATE_TYPE</code>) with <code>MM/YYYY</code> (<code>DATE_MM_YYYY_TYPE</code>) or ISO dates</td><td>Validate exact pattern, leap-year calendar validity, and <code>begin &lt;= end</code></td></tr>
+          <tr><td>Boolean / Case mismatch</td><td>Writing <code>TRUE</code>, <code>Yes</code>, or <code>1</code> into <code>xs:boolean</code> fields; lowercase <code>demandResolutionDate</code> in AutoLease</td><td>Enforce lowercase <code>true</code>/<code>false</code> and schema-exact casing</td></tr>
+          <tr><td>Non-ASCII / Smart Quotes</td><td>Word/Excel curly quotes, en-dashes, NBSP, or hidden BOM/ZWSP characters</td><td>Run explicit Unicode Auto-Rescue; hard-block residual non-ASCII</td></tr>
+          <tr><td>Out-of-order XML sequence</td><td><code>&lt;xs:sequence&gt;</code> requires exact schema order; custom column order breaks validation</td><td>Compile from canonical XSD field tables (72 / 66 / 60 leaves)</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Security &amp; Scope Checklist Before EDGAR Test Filing</h2>
+      <ul>
+        <li><strong>XXE &amp; Stylesheet Rejection</strong>: Reject incoming XML files containing <code>&lt;!DOCTYPE&gt;</code>, <code>&lt;!ENTITY&gt;</code>, or <code>&lt;?xml-stylesheet?&gt;</code> before inspecting rows in browser RAM.</li>
+        <li><strong>Scope Boundary Verification</strong>: Confirm your deal belongs to AutoLoan (72f), AutoLease (66f), or DebtSecurities (60f); RMBS (273f), CMBS (155f), and EX-103 narrative exhibits are intentionally outside this tool.</li>
+        <li><strong>Idempotent Preflight Gate</strong>: Export remains locked whenever any <code>FATAL</code> error exists; re-running validation never silently truncates or mutates dirty values.</li>
+      </ul>
+
+      <div class="cta-box">
+        <a class="btn btn-primary" href="../">Run Offline EX-102 Preflight</a>
+        <a class="btn btn-secondary" href="../abs-ee-autoloan-72-field-xml-guide/">AutoLoan 72f Guide</a>
+        <a class="btn btn-secondary" href="../abs-ee-autolease-66-field-xml-guide/">AutoLease 66f Guide</a>
+      </div>
+    </article>
+
+    <aside class="matrix-card" aria-label="Related Offline SEC EDGAR Utilities">
+      <h2>Related Offline SEC EDGAR Utilities</h2>
+      <p>Preparing other SEC XML filings locally? Try <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR 24F-2 Local</a> (Form 24F-2NT XML fee calculator) or <a href="https://npxsheet.deepfundai.com/" rel="noopener noreferrer">NPXSheet Local</a> (Form N-PX proxy voting CSV-to-XML converter).</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-nav" aria-label="Footer navigation">
+      <a href="../">ABSEEXML Workbench</a>
+      <a href="../abs-ee-autoloan-72-field-xml-guide/">AutoLoan 72f</a>
+      <a href="../abs-ee-autolease-66-field-xml-guide/">AutoLease 66f</a>
+      <a href="../abs-ee-debt-securities-60-field-xml-guide/">DebtSecurities 60f</a>
+      <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR 24F-2 Local</a>
+      <a href="https://npxsheet.deepfundai.com/" rel="noopener noreferrer">NPXSheet Local</a>
+    </nav>
+    <p>Independent offline utility — not affiliated with SEC or EDGAR; not legal advice. Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a></p>
+    <p>© 2026 DeepFundAI · Original Work. All Rights Reserved. Unauthorized mirroring, scraping, redistribution, or republication is prohibited.</p>
+  </footer>
+</body>
+</html>

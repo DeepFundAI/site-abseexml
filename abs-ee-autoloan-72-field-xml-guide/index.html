@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SEC Form ABS-EE AutoLoan 72-Field EX-102 XML Local Guide</title>
+  <meta name="description" content="Convert AutoLoan asset tapes into SEC Form ABS-EE Schedule AL EX-102 XML offline. Covers all 72 XSD leaf fields, repeatable enums, dates, and audit PDFs.">
+  <link rel="canonical" href="https://abseexml.deepfundai.com/abs-ee-autoloan-72-field-xml-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SEC Form ABS-EE AutoLoan 72-Field EX-102 XML Local Guide">
+  <meta property="og:description" content="Convert AutoLoan asset tapes into SEC Form ABS-EE Schedule AL EX-102 XML offline. Covers all 72 XSD leaf fields, repeatable enums, dates, and audit PDFs.">
+  <meta property="og:url" content="https://abseexml.deepfundai.com/abs-ee-autoloan-72-field-xml-guide/">
+  <meta property="og:image" content="https://abseexml.deepfundai.com/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SEC Form ABS-EE AutoLoan 72-Field EX-102 XML Local Guide">
+  <meta name="twitter:description" content="Convert AutoLoan asset tapes into SEC Form ABS-EE Schedule AL EX-102 XML offline. Covers all 72 XSD leaf fields, repeatable enums, dates, and audit PDFs.">
+  <meta name="twitter:image" content="https://abseexml.deepfundai.com/og-cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='900' font-size='14' fill='%23ffffff'%3EABSEE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles-base.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="brand" href="../"><span class="brand-mark">ABSEE</span><span>ABSEEXML Local</span><span class="brand-sub">SEC Reg AB II · EX-102</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="btn btn-primary" href="../">Open Workbench</a>
+        <a class="btn btn-secondary" href="../sec-reg-ab-ii-ex102-xsd-errors-guide/">XSD Errors</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-main">
+    <div class="callout-box" role="note">
+      Independent offline utility — not affiliated with, endorsed by, or operated by the U.S. SEC or EDGAR. Covers Schedule AL AutoLoan (72 fields), AutoLease (66 fields), and DebtSecurities (60 fields) only; excludes RMBS, CMBS, and EX-103. Offline preflight is not legal advice; always verify via SEC EDGAR test filing.
+    </div>
+
+    <section class="seo-hero">
+      <h1>SEC Form ABS-EE AutoLoan (72-Field) EX-102 XML Guide</h1>
+      <p>Under <strong>17 CFR 249.1401</strong> and <strong>17 CFR 229.1125</strong> (Item 1125 Schedule AL), auto loan securitization depositors must file monthly asset-level data as an <code>EX-102</code> XML exhibit conforming to <code>eis_ABS_AutoLoanAssetData.xsd</code> (EDGAR ABS XML Tech Spec v3.2, <code>absxml-31.zip</code>). EDGAR OnlineForms provides no web form for Schedule AL tapes.</p>
+    </section>
+
+    <article class="seo-card">
+      <h2>1. AutoLoan Schema Structure (72 Leaf Fields · 74 XML Nodes)</h2>
+      <table class="seo-table">
+        <thead>
+          <tr><th>XSD Constraint</th><th>AutoLoan Requirement (<code>eis_ABS_AutoLoanAssetData.xsd</code>)</th><th>Common Filing Pitfall</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Namespace &amp; Root</td><td><code>&lt;assetData xmlns="http://www.sec.gov/edgar/document/absee/autoloan/assetdata"&gt;</code> with lowercase <code>&lt;assets&gt;</code></td><td>Using <code>&lt;Assets&gt;</code> from the PDF Table 3.4.1 typo causes instant XSD rejection</td></tr>
+          <tr><td>Mandatory Identifiers</td><td><code>assetTypeNumber</code> (1..100 chars) and <code>assetNumber</code> (1..25 chars)</td><td>Leading/trailing whitespace or omitted identifier breaks <code>minOccurs="1"</code></td></tr>
+          <tr><td>4 Repeatable Enums</td><td><code>subvented</code>, <code>zeroBalanceCode</code>, <code>repurchaseReplacementReasonCode</code>, <code>modificationTypeCode</code></td><td>Comma-joining inside one tag instead of ordered sibling XML elements</td></tr>
+          <tr><td>Dual Date Formats</td><td><code>MM-DD-YYYY</code> for 4 period/event dates; <code>MM/YYYY</code> for 5 origination/maturity dates</td><td>Exporting ISO <code>YYYY-MM-DD</code> or Excel serial numbers from spreadsheets</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Browser-Local CSV-to-XML &amp; Bidirectional Inspection</h2>
+      <ul>
+        <li><strong>Semicolon Repeatable Expansion</strong>: Supply semicolon-delimited codes (for example <code>1;2</code> in <code>subvented</code>) in CSV; ABSEEXML Local serializes ordered sibling tags and omits blank optional fields so no empty <code>&lt;tag/&gt;</code> triggers EDGAR schema errors.</li>
+        <li><strong>Pure EX-102 Payload</strong>: Exported XML contains zero tool comments, zero <code>&lt;?xml-stylesheet?&gt;</code> headers, and zero copyright watermarks, keeping every byte compliant with <code>.NET XmlSchemaSet</code> and EDGAR parsers.</li>
+        <li><strong>Zero-Upload RAM Privacy</strong>: Loan-level obligor credit scores, geographic locations, and payment amounts stay in local browser RAM under <code>CSP: connect-src 'none'</code>, with full-surface PII redaction on the A4 audit PDF.</li>
+      </ul>
+
+      <div class="cta-box">
+        <a class="btn btn-primary" href="../">Open AutoLoan EX-102 Workbench</a>
+        <a class="btn btn-secondary" href="../abs-ee-autolease-66-field-xml-guide/">AutoLease 66-Field Guide</a>
+        <a class="btn btn-secondary" href="../abs-ee-debt-securities-60-field-xml-guide/">DebtSecurities 60-Field Guide</a>
+      </div>
+    </article>
+
+    <aside class="matrix-card" aria-label="Related Offline SEC EDGAR Utilities">
+      <h2>Related Offline SEC EDGAR Utilities</h2>
+      <p>Preparing other SEC XML filings locally? Try <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR 24F-2 Local</a> (Form 24F-2NT XML fee calculator) or <a href="https://npxsheet.deepfundai.com/" rel="noopener noreferrer">NPXSheet Local</a> (Form N-PX proxy voting CSV-to-XML converter).</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-nav" aria-label="Footer navigation">
+      <a href="../">ABSEEXML Workbench</a>
+      <a href="../abs-ee-autolease-66-field-xml-guide/">AutoLease 66f</a>
+      <a href="../abs-ee-debt-securities-60-field-xml-guide/">DebtSecurities 60f</a>
+      <a href="../sec-reg-ab-ii-ex102-xsd-errors-guide/">EX-102 XSD Errors</a>
+      <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR 24F-2 Local</a>
+      <a href="https://npxsheet.deepfundai.com/" rel="noopener noreferrer">NPXSheet Local</a>
+    </nav>
+    <p>Independent offline utility — not affiliated with SEC or EDGAR; not legal advice. Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a></p>
+    <p>© 2026 DeepFundAI · Original Work. All Rights Reserved. Unauthorized mirroring, scraping, redistribution, or republication is prohibited.</p>
+  </footer>
+</body>
+</html>

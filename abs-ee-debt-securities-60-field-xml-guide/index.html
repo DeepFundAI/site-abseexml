@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SEC Form ABS-EE DebtSecurities 60-Field EX-102 XML Guide</title>
+  <meta name="description" content="Build SEC Form ABS-EE Schedule AL DebtSecurities EX-102 XML offline. Validates all 60 XSD fields, CIK and SEC file numbers, dates, and round-trip CSV export.">
+  <link rel="canonical" href="https://abseexml.deepfundai.com/abs-ee-debt-securities-60-field-xml-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SEC Form ABS-EE DebtSecurities 60-Field EX-102 XML Guide">
+  <meta property="og:description" content="Build SEC Form ABS-EE Schedule AL DebtSecurities EX-102 XML offline. Validates all 60 XSD fields, CIK and SEC file numbers, dates, and round-trip CSV export.">
+  <meta property="og:url" content="https://abseexml.deepfundai.com/abs-ee-debt-securities-60-field-xml-guide/">
+  <meta property="og:image" content="https://abseexml.deepfundai.com/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SEC Form ABS-EE DebtSecurities 60-Field EX-102 XML Guide">
+  <meta name="twitter:description" content="Build SEC Form ABS-EE Schedule AL DebtSecurities EX-102 XML offline. Validates all 60 XSD fields, CIK and SEC file numbers, dates, and round-trip CSV export.">
+  <meta name="twitter:image" content="https://abseexml.deepfundai.com/og-cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d6e'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='900' font-size='14' fill='%23ffffff'%3EABSEE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../styles-base.css">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="brand" href="../"><span class="brand-mark">ABSEE</span><span>ABSEEXML Local</span><span class="brand-sub">SEC Reg AB II · EX-102</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="btn btn-primary" href="../">Open Workbench</a>
+        <a class="btn btn-secondary" href="../abs-ee-autolease-66-field-xml-guide/">AutoLease 66f</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-main">
+    <div class="callout-box" role="note">
+      Independent offline utility — not affiliated with, endorsed by, or operated by the U.S. SEC or EDGAR. Covers Schedule AL AutoLoan (72 fields), AutoLease (66 fields), and DebtSecurities (60 fields) only; excludes RMBS, CMBS, and EX-103. Offline preflight is not legal advice; always verify via SEC EDGAR test filing.
+    </div>
+
+    <section class="seo-hero">
+      <h1>SEC Form ABS-EE DebtSecurities (60-Field) EX-102 XML Guide</h1>
+      <p>Asset-backed pools backed by underlying corporate or municipal debt securities report monthly Schedule AL data under <code>eis_ABS_DebtSecuritiesAssetData.xsd</code> (<code>60</code> leaf fields, <code>62</code> XML nodes, namespace <code>http://www.sec.gov/edgar/document/absee/debtsecurities/assetdata</code>).</p>
+    </section>
+
+    <article class="seo-card">
+      <h2>1. DebtSecurities Schema Rules (60 Leaf Fields)</h2>
+      <table class="seo-table">
+        <thead>
+          <tr><th>Field Group</th><th>Exact DebtSecurities XSD Elements</th><th>Validation Gate</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Reporting Period</td><td><code>reportPeriodBeginningDate</code> / <code>reportPeriodEndDate</code></td><td>Uses singular <code>reportPeriod</code> (not <code>reportingPeriod</code>); strict <code>MM-DD-YYYY</code></td></tr>
+          <tr><td>Issuer &amp; Filing IDs</td><td><code>issuerName</code>, <code>secFileNumber</code>, <code>cik</code>, <code>trusteeName</code></td><td>10-digit <code>CIK_TYPE</code> and <code>FILE_NUMBER_TYPE</code> preserved (never masked as phone)</td></tr>
+          <tr><td>Coupon &amp; Schedule</td><td><code>accrualTypeCode</code> (1–6), <code>interestRateTypeCode</code>, <code>paymentFrequencyCode</code> (1–6), <code>callableIndicator</code>, <code>zeroCouponIndicator</code></td><td>Strict XSD enum and lowercase <code>true</code>/<code>false</code> boolean enforcement</td></tr>
+          <tr><td>Demand &amp; Repurchase</td><td><code>assetSubjectToDemandIndicator</code>, <code>statusAssetSubjectToDemandCode</code>, <code>repurchaseReplacementReasonCode</code></td><td>Single repeatable <code>maxOccurs="unbounded"</code> enum with duplicate detection</td></tr>
+        </tbody>
+      </table>
+
+      <h2>2. Clean Round-Trip Workflow for Trustees &amp; Sponsors</h2>
+      <ul>
+        <li><strong>Zero Stripped Leading Zeros</strong>: Preserves 10-digit zero-padded <code>cik</code> identifiers and formatted <code>secFileNumber</code> values (such as <code>333-123456</code>) that Excel corrupts on CSV re-save.</li>
+        <li><strong>Deterministic Balance &amp; Date Checks</strong>: Verifies <code>reportPeriodBeginningDate &lt;= reportPeriodEndDate</code>, calendar validity, and XSD decimal digit limits before unlocking EX-102 XML download.</li>
+        <li><strong>Redacted Workpaper PDF</strong>: Exports an offline A4 vector PDF summarizing pool totals, validation status, and Auto-Rescue actions while scrubbing accidental personal emails or phone numbers.</li>
+      </ul>
+
+      <div class="cta-box">
+        <a class="btn btn-primary" href="../">Open DebtSecurities Workbench</a>
+        <a class="btn btn-secondary" href="../abs-ee-autoloan-72-field-xml-guide/">AutoLoan 72-Field Guide</a>
+        <a class="btn btn-secondary" href="../sec-reg-ab-ii-ex102-xsd-errors-guide/">EX-102 XSD Error Fixes</a>
+      </div>
+    </article>
+
+    <aside class="matrix-card" aria-label="Related Offline SEC EDGAR Utilities">
+      <h2>Related Offline SEC EDGAR Utilities</h2>
+      <p>Preparing other SEC XML filings locally? Try <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR 24F-2 Local</a> (Form 24F-2NT XML fee calculator) or <a href="https://npxsheet.deepfundai.com/" rel="noopener noreferrer">NPXSheet Local</a> (Form N-PX proxy voting CSV-to-XML converter).</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="site-nav" aria-label="Footer navigation">
+      <a href="../">ABSEEXML Workbench</a>
+      <a href="../abs-ee-autoloan-72-field-xml-guide/">AutoLoan 72f</a>
+      <a href="../abs-ee-autolease-66-field-xml-guide/">AutoLease 66f</a>
+      <a href="../sec-reg-ab-ii-ex102-xsd-errors-guide/">EX-102 XSD Errors</a>
+      <a href="https://edgar24f2.deepfundai.com/" rel="noopener noreferrer">EDGAR 24F-2 Local</a>
+      <a href="https://npxsheet.deepfundai.com/" rel="noopener noreferrer">NPXSheet Local</a>
+    </nav>
+    <p>Independent offline utility — not affiliated with SEC or EDGAR; not legal advice. Support: <a href="mailto:support@deepfundai.com">support@deepfundai.com</a></p>
+    <p>© 2026 DeepFundAI · Original Work. All Rights Reserved. Unauthorized mirroring, scraping, redistribution, or republication is prohibited.</p>
+  </footer>
+</body>
+</html>
